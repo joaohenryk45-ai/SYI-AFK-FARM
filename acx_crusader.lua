@@ -1,4 +1,7 @@
-O rejoin reverte o save, então os Remnants voltam.
+--[[
+  Anime Crusaders X — Auto Reroll (Crusader) + Rejoin  [autoexec]
+  Gira a trait, lê o slot ACTIVE e reentra se não vier Crusader.
+  O rejoin reverte o save, então os Remnants voltam.
 
   INSTALAÇÃO
   1. Salve como ACX_crusader.lua na pasta de autoexec do Delta.
