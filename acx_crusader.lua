@@ -1,7 +1,8 @@
 --[[
   Anime Crusaders X — Auto Reroll (Crusader) + Rejoin  [autoexec]
   Gira a trait, lê o slot ACTIVE e reentra se não vier Crusader.
-  O rejoin reverte o save, então os Remnants voltam.
+  O rejoin usa a entrada normal na experiência. A preservação dos Remnants
+  depende do salvamento feito pelo próprio jogo e não pode ser garantida pelo script.
 
   INSTALAÇÃO
   1. Salve como ACX_crusader.lua na pasta de autoexec do Delta.
@@ -413,27 +414,33 @@ function rejoin(reason)
     busy = true
     running = false
     saveState()
-    setStatus("Reentrando (" .. tostring(reason) .. ")…")
+    setStatus("Entrando novamente na experiência…")
 
+    -- Mantém o autoexec opcional, mas não tenta forçar retorno ao mesmo
+    -- JobId: servidores reservados/restritos podem bloquear esse teleporte.
     local qot, rf, isf = api("queue_on_teleport"), api("readfile"), api("isfile")
     if qot and CONFIG.ScriptFile ~= "" and rf and isf and isf(CONFIG.ScriptFile) then
         local ok, d = pcall(rf, CONFIG.ScriptFile)
-        if ok and type(d) == "string" and #d > 200 then pcall(qot, d) end
+        if ok and type(d) == "string" and #d > 200 then
+            pcall(qot, d)
+        end
     end
 
     task.wait(CONFIG.RejoinDelay)
 
-    local job = game.JobId
-    pcall(function() TPS:TeleportToPlaceInstance(game.PlaceId, job, player) end)
-    task.wait(9)
+    local ok, err = pcall(function()
+        TPS:Teleport(game.PlaceId, player)
+    end)
 
-    if game.JobId == job and player.Parent then
-        setStatus("Rejoin falhou, tentando de novo…")
-        pcall(function() TPS:Teleport(game.PlaceId, player) end)
-        task.wait(7)
+    if not ok then
+        busy = false
+        setStatus("O jogo bloqueou o rejoin: " .. tostring(err))
+        return
     end
 
-    busy = false
+    -- Não dispara um segundo teleporte automaticamente. Se o jogo retornar
+    -- TeleportInitFailed/Local restrito, evita um ciclo de tentativas.
+    setStatus("Pedido de reentrada enviado. Se aparecer Local restrito, entre manualmente.")
 end
 --==============================================================--
 
