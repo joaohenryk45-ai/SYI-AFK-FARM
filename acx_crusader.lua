@@ -369,16 +369,30 @@ local function isWanted(t)
 end
 
 local function unitVerified(gui)
+    -- O nome da unidade pode aparecer na Collection mesmo quando o painel
+    -- está oculto ou fora da janela do Trait Reroll. Procura em toda a UI.
     local wanted = norm(CONFIG.Unit)
-    local roots = { gui }
+    local roots = {}
     local pg = player:FindFirstChild("PlayerGui")
+    if gui then roots[#roots + 1] = gui end
     if pg and pg ~= gui then roots[#roots + 1] = pg end
 
+    local checked = {}
     for _, root in ipairs(roots) do
-        if root then
+        if root and not checked[root] then
+            checked[root] = true
             for _, d in ipairs(root:GetDescendants()) do
-                if (d:IsA("TextLabel") or d:IsA("TextButton")) and isVisible(d) then
-                    if norm(d.Text) == wanted then return true end
+                if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+                    local value = ""
+                    pcall(function() value = d.Text end)
+                    if norm(value) == wanted then return true end
+                    -- ContentText é o texto efetivamente exibido quando há RichText.
+                    pcall(function()
+                        if norm(d.ContentText) == wanted then
+                            value = CONFIG.Unit
+                        end
+                    end)
+                    if norm(value) == wanted then return true end
                 end
             end
         end
