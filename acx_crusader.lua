@@ -453,6 +453,13 @@ local function openRerollWindow()
 end
 
 local function prepareUnit(gui)
+    -- Se o nome da unidade já está visível no painel do Trait Reroll,
+    -- ela já está selecionada; não precisa abrir a Collection.
+    if unitVerified(gui) then
+        setStatus(CONFIG.Unit .. " já selecionado")
+        return gui, true
+    end
+
     setStatus("Selecionando " .. CONFIG.Unit .. "…")
 
     local preview
