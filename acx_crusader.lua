@@ -24,7 +24,7 @@ local player      = Players.LocalPlayer
 
 --=========================== CONFIG ===========================--
 local CONFIG = {
-    Unit            = "Berserk",     -- <<< TROQUE pela sua unidade
+    Unit            = "Giu",     -- <<< TROQUE pela sua unidade
     Wanted          = { "Crusader" },
     RollsPerSession = 1,
     MaxSessions     = 500,
