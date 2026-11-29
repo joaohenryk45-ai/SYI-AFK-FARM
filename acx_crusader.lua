@@ -369,9 +369,19 @@ local function isWanted(t)
 end
 
 local function unitVerified(gui)
-    local u = norm(CONFIG.Unit)
-    for _, d in ipairs(gui:GetDescendants()) do
-        if d:IsA("TextLabel") and isVisible(d) and norm(d.Text):find(u, 1, true) then return true end
+    local wanted = norm(CONFIG.Unit)
+    local roots = { gui }
+    local pg = player:FindFirstChild("PlayerGui")
+    if pg and pg ~= gui then roots[#roots + 1] = pg end
+
+    for _, root in ipairs(roots) do
+        if root then
+            for _, d in ipairs(root:GetDescendants()) do
+                if (d:IsA("TextLabel") or d:IsA("TextButton")) and isVisible(d) then
+                    if norm(d.Text) == wanted then return true end
+                end
+            end
+        end
     end
     return false
 end
